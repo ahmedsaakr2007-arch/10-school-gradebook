@@ -1,0 +1,12 @@
+digraph usecase { rankdir=LR; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"];
+  tea [label="Teacher", shape=box, style="rounded,filled", fillcolor="#E4F5FC"];
+  stu [label="Student or parent", shape=box, style="rounded,filled", fillcolor="#E6E6E6"];
+  off [label="School office", shape=box, style="rounded,filled", fillcolor="#DCE8F5"];
+  node [shape=ellipse, style=filled, fillcolor="white", color="#006FB8"];
+  a1 [label="Enter scores in the gradebook"]; a2 [label="Take attendance"]; a3 [label="Record mastery and conduct"]; a4 [label="Message and hold conferences"];
+  node [color="#00AE91"];
+  b1 [label="See grades and due work"]; b2 [label="Read report cards"]; b3 [label="Message teachers, book conferences"];
+  node [color="#00427C"];
+  c1 [label="Enrol and schedule"]; c2 [label="Close terms, release cards"]; c3 [label="Honor roll and reports"];
+  tea -> a1; tea -> a2; tea -> a3; tea -> a4; stu -> b1; stu -> b2; stu -> b3; off -> c1; off -> c2; off -> c3;
+}

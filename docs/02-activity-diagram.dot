@@ -1,0 +1,5 @@
+digraph act { rankdir=TB; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"]; node [shape=box, style="rounded,filled", fillcolor="white", color="#006FB8"];
+  subgraph cluster_u { label="Teacher and office"; style=filled; fillcolor="#F4F4F4"; a1 [label="Create assignment"]; a2 [label="Enter scores"]; a3 [label="Publish"]; a4 [label="Close the term"]; a5 [label="Release report cards"]; }
+  subgraph cluster_s { label="System"; style=filled; fillcolor="#E4F5FC"; b1 [label="G7: weights add to 100"]; b2 [label="G1-G6: grade engine"]; b3 [label="G19: students see it, counted"]; b4 [label="G14: scores locked, cards built"]; b5 [label="G20: visible to families"]; }
+  a1 -> b1 -> a2 -> b2 -> a3 -> b3 -> a4 -> b4 -> a5 -> b5;
+}
