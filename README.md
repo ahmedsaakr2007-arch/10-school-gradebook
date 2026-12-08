@@ -1,4 +1,6 @@
+# ClassBook
 
+School gradebook desktop app: courses and sections, assignments and scores, standards and mastery, attendance, incidents and report cards, with student and guardian records.
 
 ---
 
