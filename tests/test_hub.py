@@ -88,6 +88,33 @@ class TestGradeMaths(Base):
         self.score(a, 80, "late", 9)
         self.assertAlmostEqual(self.grade()["pct"], 40.0)              # capped at 50 %
 
+    def test_grade_setup_sets_the_formula_in_one_place(self) -> None:
+        h1, t = self.asg("HW", 10), self.asg("Tests", 100)
+        self.score(h1, 10); self.score(t, 50)
+        self.assertEqual(self.hub.grade_setup(self.sid)["formula"], "weighted")
+        self.assertAlmostEqual(self.grade()["pct"], round(0.4 * 100 + 0.6 * 50, 2))
+        self.hub.save_grade_setup(self.teacher, self.sid, {"formula": "points", "missing_floor": 0, "late_penalty": 10, "late_cap": 50})
+        self.assertAlmostEqual(self.grade()["pct"], round(60.0 / 110 * 100, 2))          # total points
+        h2 = self.asg("HW", 10)
+        self.score(h2, None, "missing")
+        self.assertAlmostEqual(self.grade()["pct"], round(60.0 / 120 * 100, 2))          # missing counts as zero
+        self.hub.save_grade_setup(self.teacher, self.sid, {"formula": "weighted", "missing_floor": -1, "late_penalty": 10, "late_cap": 50})
+        self.assertAlmostEqual(self.grade()["pct"], round(0.4 * 100 + 0.6 * 50, 2))      # missing left out of the total
+        with self.assertRaises(ValidationError):
+            self.hub.save_grade_setup(self.teacher, self.sid, {"formula": "nonsense", "missing_floor": 0})
+        with self.assertRaises(ValidationError):
+            self.hub.save_grade_setup(self.teacher, self.sid, {"formula": "weighted", "missing_floor": 0, "late_penalty": 20, "late_cap": 10})
+
+    def test_report_lists_every_assignment_and_category(self) -> None:
+        h1, t = self.asg("HW", 10), self.asg("Tests", 100)
+        self.score(h1, 7); self.score(t, 80)
+        r = self.hub.report(self.s1, self.sid)
+        self.assertEqual(r["student"]["id"], self.s1)
+        self.assertEqual(len(r["items"]), 2)
+        self.assertEqual(len(r["categories"]), 2)
+        self.assertAlmostEqual(r["pct"], round(0.4 * 70 + 0.6 * 80, 2))
+        self.assertEqual(r["formula"], "weighted")
+
     def test_g5_extra_credit(self) -> None:
         a, x = self.asg("HW", 10), self.asg("HW", 5, extra=True)
         self.score(a, 10); self.score(x, 4)

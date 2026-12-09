@@ -196,6 +196,39 @@ class Gradebook(Base):
             self.log(self.teacher_name(teacher_id), "override", f"{self.student(student_id)['name']} {v:g}% {note.strip()}")
         return self.compute(student_id, section_id)
 
+    # ------------------------------------------------------------ grade setup: the one place the formula lives
+    FORMULAS = ("weighted", "points")
+
+    def grade_setup(self, section_id: int) -> dict[str, Any]:
+        """Everything that decides the class grade, in one payload."""
+        sec = self.section(section_id)
+        cats = self.db.rows("SELECT * FROM categories WHERE section_id = ? ORDER BY id", [section_id])
+        return {"section": sec, "formula": self.grade_formula(section_id), "missing_floor": sec["missing_floor"], "late_penalty": sec["late_penalty"],
+                "late_cap": sec["late_cap"], "categories": cats, "weights_total": sum(c["weight"] for c in cats)}
+
+    def save_grade_setup(self, teacher_id: int, section_id: int, b: dict[str, Any]) -> dict[str, Any]:
+        sec = self.can_edit(teacher_id, section_id)
+        formula = str(b.get("formula") or "weighted")
+        self.need(formula in self.FORMULAS, "Pick one of the two formulas.", "G16")
+        floor = float(b.get("missing_floor") if b.get("missing_floor") not in (None, "") else 0)
+        self.need(-1 <= floor <= 100, "Missing work counts as 0 to 100 percent, or is left out of the total.", "G16")
+        pen = float(b.get("late_penalty") or 0)
+        cap = float(b.get("late_cap") or 0)
+        self.need(0 <= pen <= 100 and 0 <= cap <= 100, "The late penalty and its cap are percentages.", "G16")
+        self.need(cap >= pen or cap == 0, "The late cap must be at least the daily penalty.", "G16")
+        self.db.update("sections", section_id, {"missing_floor": floor, "late_penalty": pen, "late_cap": cap})
+        self.db.run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [f"formula:{section_id}", formula])
+        self.log(self.teacher_name(teacher_id), "grade setup", f"{sec['code']}: {formula}, missing {floor:g}%, late {pen:g}%/day, cap {cap:g}%")
+        return self.grade_setup(section_id)
+
+    def report(self, student_id: int, section_id: int) -> dict[str, Any]:
+        """One student in one class: every assignment, every category average, the final grade."""
+        g = self.compute(student_id, section_id, with_items=True)
+        g["section"] = self.section(section_id)
+        g["student"] = self.student(student_id)
+        g["setup"] = self.grade_setup(section_id)
+        return g
+
     # ------------------------------------------------------------ student side
     def student_courses(self, student_id: int, term_id: int = 0, visible_only: bool = False) -> list[dict[str, Any]]:
         term = term_id or int(self.current_term()["id"])

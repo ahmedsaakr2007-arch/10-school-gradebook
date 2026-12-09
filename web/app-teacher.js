@@ -74,7 +74,7 @@
       root.appendChild(CB.title(sec.course, sec.name.split(' - ').pop() + ' \u00B7 ' + sec.period + ' \u00B7 ' + (sec.room || '') + ' \u00B7 ' + sec.term + ' \u00B7 ' + sec.teacher,
         h('div', {class: 'row'}, h('a', {class: 'btn ghost', href: '#/t/classes'}, K.icon('chevl', 16), T('Classes')),
           closed ? K.badge(T('Term closed: read only'), 'warn') : K.btn(T('New assignment'), 'primary', function () { CB.assignmentModal(sec, g.categories, null); }, 'plus'),
-          K.btn(T('Categories'), 'ghost', function () { CB.categoriesModal(sec, g.categories, g.weights_total, closed); }, 'cog'),
+          K.btn(T('Grade setup'), 'ghost', function () { CB.gradeSetupModal(sec, closed); }, 'cog'),
           h('a', {class: 'btn ghost', href: '#/t/mastery/' + sid}, K.icon('target', 16), T('Mastery')),
           K.btn(T('Export'), 'ghost', function () { var cols = [{key: 'name', label: T('Student')}].concat(asg.map(function (a) { return {key: 'a' + a.id, label: a.title}; })).concat([{key: 'pct', label: T('Grade')}]); K.csv('gradebook.csv', cols, rows.map(function (r) { var o = {name: r.student.name, pct: r.pct}; asg.forEach(function (a) { var c = r.cells[a.id]; o['a' + a.id] = c ? (c.f && c.p === null ? c.f : c.p) : ''; }); return o; })); }, 'download'))));
       if (!g.weights_total || Math.abs(g.weights_total - 100) > 0.01) root.appendChild(h('div', {class: 'alert warn'}, K.icon('alert', 18), T('Category weights add up to') + ' ' + g.weights_total + '%. ' + T('They should add up to 100.')));
@@ -92,7 +92,7 @@
       var body = h('tbody');
       rows.forEach(function (r, ri) {
         var fin = h('td', {class: 'fin'}, CB.gp(r.letter), ' ', CB.pct(r.pct));
-        var tr = h('tr', null, h('td', {class: 'stu'}, h('a', {href: '#/t/student/' + r.student.id, style: {color: 'var(--ink)', textDecoration: 'none'}}, r.student.name)), fin);
+        var tr = h('tr', null, h('td', {class: 'stu'}, h('a', {href: '#/t/student/' + r.student.id, style: {color: 'var(--ink)', textDecoration: 'none'}}, r.student.name), h('a', {href: '#/t/report/' + sid + '/' + r.student.id, class: 'rep', title: T('Report'), 'aria-label': T('Report'), style: {marginLeft: '7px', color: 'var(--mute)'}}, K.icon('sheet', 14))), fin);
         fin.style.cursor = 'pointer'; fin.onclick = function () { CB.overrideModal(sec, r.student, closed); };
         asg.forEach(function (a) {
           var cell = h('td', {class: 'sc'});
@@ -136,7 +136,7 @@
       root.appendChild(h('div', {class: 'sheet-wrap'}, table));
       root.appendChild(h('div', {class: 'cols2', style: {marginTop: '16px'}},
         K.card(T('Category breakdown'), h('div', null, g.categories.map(function (c) { var vals = rows.map(function (r) { return r.cats[c.id]; }).filter(function (v) { return v !== null && v !== undefined; }); var m = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null; return h('div', {class: 'sumrow'}, h('span', null, h('span', {class: 'dot', style: {background: c.color}}), c.name + ' (' + c.weight + '%' + (c.drop_lowest ? ', ' + T('drop lowest') + ' ' + c.drop_lowest : '') + ')'), h('b', null, CB.pct(m))); }))),
-        K.card(T('Grade scale'), h('div', null, h('div', {class: 'scalebar'}, g.scale.slice().reverse().map(function (s) { return h('span', {style: {flex: String(Math.max(100 - s.min_pct, 8)), background: CB.letterColor(s.letter), color: s.letter === 'C' ? '#2A1D00' : '#FFFFFF'}}, s.letter + ' \u2265 ' + s.min_pct); })), h('p', {class: 'muted'}, T('Late work loses') + ' ' + sec.late_penalty + '% ' + T('per day, up to') + ' ' + sec.late_cap + '%.')))));
+        K.card(T('Grade scale'), h('div', null, h('div', {class: 'scalebar'}, g.scale.slice().reverse().map(function (s) { return h('span', {style: {flex: String(Math.max(100 - s.min_pct, 14)), minWidth: '58px', whiteSpace: 'nowrap', background: CB.letterColor(s.letter), color: s.letter === 'C' ? '#2A1D00' : '#FFFFFF'}}, s.letter + ' \u2265 ' + s.min_pct); })), h('p', {class: 'muted'}, T('Late work loses') + ' ' + sec.late_penalty + '% ' + T('per day, up to') + ' ' + sec.late_cap + '%.')))));
       if (window.I18N) I18N.apply();
     }).catch(K.fail);
   };
@@ -200,7 +200,7 @@
         CB.get('gradebook', {id: sel.value}).then(function (g) {
           var st = {}; g.stats.forEach(function (x) { st[x.id] = x; });
           box.appendChild(K.card(T('Assignments'), K.table({pageSize: 12, rows: g.assignments.slice().reverse().map(function (a) { return {id: a.id, title: a.title, category: a.category, due_day: a.due_day, points: a.points, avg: st[a.id].average, graded: st[a.id].graded + '/' + g.rows.length, published: a.published, a: a}; }), onRow: function (r) { CB.assignmentMenu(g.section, g.categories, r.a, st[r.id], false); }, cols: [
-            {key: 'title', label: T('Title')}, {key: 'category', label: T('Category')}, {key: 'due_day', label: T('Due'), render: function (r) { return CB.day(r.due_day); }}, {key: 'points', label: T('Points')}, {key: 'avg', label: T('Average'), render: function (r) { return CB.pct(r.avg); }}, {key: 'graded', label: T('Scored')}, {key: 'published', label: T('Status'), render: function (r) { return K.badge(r.published ? T('Published') : T('Draft'), r.published ? 'ok' : 'warn'); }}]}),
+            {key: 'title', label: T('Title')}, {key: 'category', label: T('Category')}, {key: 'due_day', label: T('Due'), render: function (r) { return h('span', {style: {whiteSpace: 'nowrap'}}, CB.day(r.due_day)); }}, {key: 'points', label: T('Points')}, {key: 'avg', label: T('Average'), render: function (r) { return CB.pct(r.avg); }}, {key: 'graded', label: T('Scored')}, {key: 'published', label: T('Status'), render: function (r) { return K.badge(r.published ? T('Published') : T('Draft'), r.published ? 'ok' : 'warn'); }}]}),
             K.btn(T('New assignment'), 'primary', function () { CB.assignmentModal(g.section, g.categories, null); }, 'plus')));
           if (window.I18N) I18N.apply();
         }).catch(K.fail);
@@ -233,4 +233,69 @@
       if (window.I18N) I18N.apply();
     }).catch(K.fail);
   };
+  /* ---------------------------------------------------------- grade setup: the one place the formula lives */
+  CB.gradeSetupModal = function (sec, closed) {
+    CB.get('grade/setup', {id: sec.id}).then(function (s) {
+      var formula = K.select([['weighted', T('Weighted by category')], ['points', T('Total points')]], s.formula);
+      var miss = K.select([['0', T('Counts as zero')], ['50', T('Counts as half')], ['-1', T('Left out of the total')]], String(s.missing_floor));
+      var pen = K.input({type: 'number', value: s.late_penalty, min: 0, max: 100, style: {width: '90px'}});
+      var cap = K.input({type: 'number', value: s.late_cap, min: 0, max: 100, style: {width: '90px'}});
+      var box = h('div', {class: 'stack'},
+        h('p', {class: 'muted'}, T('The formula and the two rules below set every grade in this class.')),
+        h('div', {class: 'form-grid'},
+          K.field(T('Final grade formula'), formula, T('Weighted by category uses the weights below. Total points adds every score.')),
+          K.field(T('Missing work'), miss, T('How a cell marked missing affects the grade.')),
+          K.field(T('Late work loses, % per day'), pen),
+          K.field(T('Late penalty cap, %'), cap)),
+        h('div', null,
+          h('div', {class: 'sumrow'}, h('b', null, T('Categories and weights')), h('span', {class: 'muted'}, T('Total') + ' ' + s.weights_total + '%')),
+          s.categories.map(function (c) { return h('div', {class: 'sumrow'}, h('span', null, h('span', {class: 'dot', style: {background: c.color}}), c.name), h('b', null, c.weight + '%' + (c.drop_lowest ? ' \u00B7 ' + T('drop lowest') + ' ' + c.drop_lowest : ''))); })),
+        closed ? null : K.btn(T('Edit categories and weights'), 'soft', function () { m.close(); CB.categoriesModal(sec, s.categories, s.weights_total, closed); }, 'cog'));
+      var m = K.modal(T('Grade setup'), box, [K.btn(T('Close'), 'ghost', function () { m.close(); }), closed ? null : K.btn(T('Save'), 'primary', function () {
+        CB.post('grade/setup/save', {section_id: sec.id, formula: formula.value, missing_floor: parseFloat(miss.value), late_penalty: parseFloat(pen.value), late_cap: parseFloat(cap.value)}).then(function () { m.close(); CB.done(T('Saved')); }).catch(K.fail);
+      })], {wide: true});
+    }).catch(K.fail);
+  };
+
+  /* ---------------------------------------------------------- the per-student report */
+  CB.T.report = function (root) {
+    var sid = parseInt(CB.arg(2), 10) || 0, stu = parseInt(CB.arg(3), 10) || 0;
+    if (!sid || !stu) { CB.go('t/classes'); return; }
+    CB.get('report', {id: sid, student_id: stu}).then(function (r) {
+      var sec = r.section, s = r.student, over = r.override !== null && r.override !== undefined;
+      root.appendChild(CB.title(s.name, sec.course + ' \u00B7 ' + sec.name.split(' - ').pop() + ' \u00B7 ' + sec.period + ' \u00B7 ' + sec.term + ' \u00B7 ' + sec.teacher,
+        h('div', {class: 'row'}, h('a', {class: 'btn ghost', href: '#/t/gradebook/' + sid}, K.icon('chevl', 16), T('Scoresheet')), h('a', {class: 'btn ghost', href: '#/t/student/' + s.id}, K.icon('user', 16), T('Student file')), K.btn(T('Print'), 'soft', function () { window.print(); }, 'download'))));
+      root.appendChild(h('div', {class: 'kpis'},
+        CB.kpi(T('Final grade'), CB.pct(r.pct), r.letter, CB.letterColor(r.letter)),
+        CB.kpi(T('Calculated'), CB.pct(r.calculated), over ? T('overridden') : T('as calculated'), '#00B6EF'),
+        CB.kpi(T('Missing'), r.missing, '', '#F06A32'), CB.kpi(T('Late'), r.late, '', '#F4B41D'),
+        CB.kpi(T('Scored'), r.graded, r.items.length + ' ' + T('assignments'), '#8952A1')));
+      if (over && r.override_note) root.appendChild(h('div', {class: 'alert warn'}, K.icon('alert', 18), T('Grade overridden by the teacher') + ': ' + r.override_note));
+      var cats = h('div', null, r.categories.map(function (c) {
+        return h('div', {class: 'sumrow'}, h('span', null, h('span', {class: 'dot', style: {background: c.color}}), c.name + ' (' + c.weight + '%)'), h('b', null, c.pct === null ? T('no scores yet') : CB.n(c.pct, 1) + '% \u00B7 ' + CB.n(c.earned, 1) + '/' + CB.n(c.possible, 1)));
+      }));
+      var rows = r.items.map(function (i) {
+        return {id: i.id, title: i.title, category: i.category, color: i.color, due_day: i.due_day, points: i.points, score: i.score, flag: i.flag, days_late: i.days_late, pct: i.pct, dropped: i.dropped, published: i.published};
+      });
+      var left = h('div', {class: 'stack'},
+        K.card(T('Assignments'), K.table({pageSize: 40, rows: rows, empty: T('Nothing graded yet'), cols: [
+          {key: 'title', label: T('Assignment'), render: function (x) { return h('span', null, h('span', {class: 'dot', style: {background: x.color}}), x.title, x.published ? null : K.badge(T('Draft'), 'warn')); }},
+          {key: 'category', label: T('Category')},
+          {key: 'due_day', label: T('Due'), render: function (x) { return h('span', {style: {whiteSpace: 'nowrap'}}, CB.dm(x.due_day)); }},
+          {key: 'score', label: T('Score'), render: function (x) { if (x.flag === 'missing') return CB.flagLabel('missing'); if (x.flag === 'exempt') return CB.flagLabel('exempt'); if (x.score === null || x.score === undefined) return h('span', {class: 'muted'}, '\u2014'); return CB.n(x.score, 2) + ' / ' + CB.n(x.points, 2) + (x.flag === 'late' && x.days_late ? ' \u00B7 ' + x.days_late + 'd ' + T('late') : ''); }},
+          {key: 'pct', label: T('%'), render: function (x) { return x.pct === null || x.pct === undefined ? '\u2014' : CB.n(x.pct, 1) + '%'; }},
+          {key: 'dropped', label: '', render: function (x) { return x.dropped ? K.badge(T('dropped'), 'warn') : null; }}]})));
+      var right = h('div', {class: 'stack'},
+        K.card(T('Category averages'), cats),
+        K.card(T('How this grade was worked out'), h('div', null,
+          h('div', {class: 'sumrow'}, h('span', null, T('Formula')), h('b', null, r.formula === 'points' ? T('Total points') : T('Weighted by category'))),
+          h('div', {class: 'sumrow'}, h('span', null, T('Missing work')), h('b', null, r.setup.missing_floor < 0 ? T('left out of the total') : T('counts as') + ' ' + r.setup.missing_floor + '%')),
+          h('div', {class: 'sumrow'}, h('span', null, T('Late work')), h('b', null, '\u2212' + r.setup.late_penalty + '% ' + T('per day, up to') + ' ' + r.setup.late_cap + '%')),
+          h('div', {class: 'sumrow'}, h('span', null, T('Calculated grade')), h('b', null, CB.pct(r.calculated))),
+          h('div', {class: 'sumrow'}, h('span', null, T('Final grade')), h('b', null, CB.pct(r.pct) + ' \u00B7 ' + r.letter)))));
+      root.appendChild(h('div', {class: 'grid cols-main'}, left, right));
+      if (window.I18N) I18N.apply();
+    }).catch(K.fail);
+  };
+
 })();

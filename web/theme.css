@@ -216,3 +216,14 @@ html.dark .att.P { background: #1D3A2A; color: #CBEFC8; } html.dark .att.A { bac
 .cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 .face.f1 svg, .face.f4 svg { color: #00B6EF; } .face.f3 svg { color: #062B45; } .face.f2 svg { color: #006FB8; }
 .hero .big small { display: block; } .dhead nav a { padding: 8px 9px; gap: 6px; font-size: 14px; }
+
+/* ------------------------------------------------ narrow screens: keep the page inside the window */
+@media (max-width: 900px) { .oapp { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .page-title .row { flex-wrap: wrap; }
+  .cols2, .cols-main { grid-template-columns: minmax(0, 1fr); }
+  .tbl { overflow-x: auto; }
+  .sheet-wrap { max-height: none; }
+  .sheet { min-width: 760px; }
+}

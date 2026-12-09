@@ -1,6 +1,23 @@
 # ClassBook
 
-School gradebook desktop app: courses and sections, assignments and scores, standards and mastery, attendance, incidents and report cards, with student and guardian records.
+A gradebook and student information system for one school: teachers keep the marks, the office keeps the records, and students and parents see their own grades. One Python file, one SQLite database, no accounts to sign up for.
+
+- **The scoresheet** is the grade grid: students down, assignments across, a running grade for each student. Click a cell and type: a number for points, `m` for missing, `x` for exempt, `i` for incomplete, `8l2` for 8 points two days late, `85%` for a percentage. Enter saves and moves down.
+- **Grade setup** is the one place a class grade is decided: the formula (weighted by category, or total points), how missing work counts (zero, half, or left out of the total), and the late penalty with its cap. The categories and their weights are listed there, and edited there.
+- **Every cell carries its flag** - late, missing, exempt, incomplete, absent - and the total follows the rules set in grade setup.
+- **A report for each student in each class**: every assignment with its score and percentage, every category average with its weight, the calculated grade and the final one, and a card that says how the grade was worked out. The report prints.
+- **Export** the class sheet to CSV from the scoresheet.
+- Around it: attendance, conduct, conferences, messages, report cards, honor roll, standards mastery, enrolment and the term rollover.
+
+The database that ships with the app is made-up sample data for a fictional school: invented names, invented marks, 12 students to a class. Nothing in it is a real student, and no real school is described.
+
+| Screenshot | What it shows |
+| --- | --- |
+| ![The scoresheet](docs/screenshots/01-grade-grid.png) | The grade grid: students down, assignments across, the running grade per student |
+| ![Grade setup](docs/screenshots/02-grade-setup.png) | Grade setup: the formula, the missing and late rules, the category weights |
+| ![A student report](docs/screenshots/03-student-report.png) | One student in one class: every assignment, every category average, the final grade |
+
+![The scoresheet at phone width: the grid scrolls inside its own box, the summary cards go two up](docs/screenshots/04-grade-grid-phone.png)
 
 ---
 

@@ -87,6 +87,11 @@ class Base:
     def setting(self, key: str, default: str = "") -> str:
         return str(self.db.value("SELECT value FROM settings WHERE key = ?", [key], default))
 
+    def grade_formula(self, section_id: int) -> str:
+        """How the class grade is worked out: weighted by category, or total points. Set in one place, the grade setup."""
+        f = self.setting(f"formula:{section_id}", "weighted")
+        return f if f in ("weighted", "points") else "weighted"
+
     def current_term(self) -> dict[str, Any]:
         t = self.db.row("SELECT * FROM terms WHERE start_day <= ? AND end_day >= ? ORDER BY start_day DESC", [self.today(), self.today()])
         t = t or self.db.row("SELECT * FROM terms WHERE closed = 0 ORDER BY start_day") or self.db.row("SELECT * FROM terms ORDER BY start_day DESC")
@@ -136,6 +141,8 @@ class Base:
         if flag == "exempt":
             return None
         if flag == "missing":
+            if sec["missing_floor"] < 0:
+                return None
             return (a["points"] * sec["missing_floor"] / 100.0, 0.0 if a["extra_credit"] else a["points"])
         if sc["points"] is None:
             return None
@@ -152,6 +159,7 @@ class Base:
         scs = {r["assignment_id"]: r for r in self.db.rows("SELECT s.* FROM scores s JOIN assignments a ON a.id = s.assignment_id WHERE a.section_id = ? AND s.student_id = ?", [section_id, student_id])}
         out_cats: list[dict[str, Any]] = []
         total_w = used_w = weighted = 0.0
+        pt_earned = pt_poss = 0.0
         items: list[dict[str, Any]] = []
         counts = {"missing": 0, "late": 0, "graded": 0}
         for c in cats:
@@ -175,6 +183,8 @@ class Base:
             earned = sum(r["ep"][0] for r in live)
             poss = sum(r["ep"][1] for r in live)
             cpct = round(100.0 * earned / poss, 2) if poss else None
+            pt_earned += earned
+            pt_poss += poss
             total_w += c["weight"]
             if cpct is not None:
                 used_w += c["weight"]
@@ -184,13 +194,17 @@ class Base:
                 items.append({"id": r["a"]["id"], "title": r["a"]["title"], "category": c["name"], "color": c["color"], "due_day": r["a"]["due_day"], "points": r["a"]["points"], "extra_credit": r["a"]["extra_credit"],
                               "score": None if r["sc"] is None else r["sc"]["points"], "flag": "" if r["sc"] is None else r["sc"]["flag"], "days_late": 0 if r["sc"] is None else r["sc"]["days_late"],
                               "comment": "" if r["sc"] is None else r["sc"]["comment"], "pct": None if r["pct"] is None else round(r["pct"], 1), "dropped": r["dropped"], "published": r["a"]["published"]})
-        pct = round(weighted / used_w, 2) if used_w else None
+        formula = self.grade_formula(section_id)
+        if formula == "points" and pt_poss:
+            pct = round(100.0 * pt_earned / pt_poss, 2)
+        else:
+            pct = round(weighted / used_w, 2) if used_w else None
         enr = self.db.row("SELECT override_pct, override_note FROM enrollments WHERE student_id = ? AND section_id = ?", [student_id, section_id]) or {}
         calc = pct
         if enr.get("override_pct") is not None:
             pct = float(enr["override_pct"])
         res: dict[str, Any] = {"section_id": section_id, "course": sec["course"], "code": sec["code"], "color": sec["color"], "level": sec["level"], "credits": sec["credits"], "teacher": sec["teacher"], "period": sec["period"],
-                               "pct": pct, "calculated": calc, "letter": self.letter(pct), "gpa": self.gpa_points(pct), "categories": out_cats, "missing": counts["missing"], "late": counts["late"], "graded": counts["graded"],
+                               "pct": pct, "calculated": calc, "formula": formula, "letter": self.letter(pct), "gpa": self.gpa_points(pct), "categories": out_cats, "missing": counts["missing"], "late": counts["late"], "graded": counts["graded"],
                                "override": enr.get("override_pct"), "override_note": enr.get("override_note", ""), "weights_ok": abs(total_w - 100) < 0.01}
         if with_items:
             res["items"] = sorted(items, key=lambda x: (x["due_day"], x["id"]), reverse=True)
