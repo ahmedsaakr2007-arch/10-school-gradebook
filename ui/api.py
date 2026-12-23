@@ -61,8 +61,21 @@ def build_routes(hub: ClassBookHub) -> dict[str, Callable[[dict, dict], Any]]:
             return hub.send_message(_int(b.get("student_id")), tid(q, b), "teacher", b.get("body", ""))
         return hub.send_message(sid(q, b), _int(b.get("teacher_id")), "student" if side == "student" else "guardian", b.get("body", ""))
 
+    def signin(q: dict, b: dict) -> Any:
+
+        """The demo account the listing hands out. Nothing changes here."""
+
+        hub.need(str(b.get("user", "")).strip().lower() == "demo" and str(b.get("pass", "")) == "demo1234",
+
+                 "Wrong username or password.")
+
+        return {"ok": True}
+
+
     routes: dict[str, Callable[[dict, dict], Any]] = {
         "/api/who": lambda q, b: hub.who(),
+
+        "/api/signin": signin,
         "/api/lookups": lambda q, b: hub.lookups(),
         "/api/search": lambda q, b: hub.search(q.get("q", "")),
         # student and parent side

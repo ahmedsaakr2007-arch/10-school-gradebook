@@ -61,9 +61,35 @@
   CB.isAdmin = function () { return !!(CB.me && CB.me.role === 'admin'); };
 
   /* ------------------------------------------------------------ gate */
+  /* ------------------------------------------------------- demo sign-in */
+  CB.signin = function (root, onOk) {
+    var T = (CB.T || function (x) { return x; }), user = 'demo', pass = '', msg = h('div', {class: 'res', hidden: true});
+    function submit() {
+      K.api('signin', {user: user, pass: pass}).then(function () { onOk(); }).catch(function (e) {
+        msg.hidden = false; msg.textContent = (e && e.message) || 'Wrong username or password.';
+      });
+    }
+    var userIn = h('input', {class: 'input', value: user, 'aria-label': 'Username', oninput: function (e) { user = e.target.value; }});
+    var passIn = h('input', {class: 'input', type: 'password', 'aria-label': 'Password', oninput: function (e) { pass = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') submit(); }});
+    K.clear(root);
+    root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in', style: {maxWidth: '420px'}},
+      h('div', {class: 'brand'}, h('span', {class: 'logo'}, K.icon('cap', 20)), 'ClassBook'),
+      h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
+      h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
+        h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
+      h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
+      h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
+    if (window.I18N) I18N.apply();
+    passIn.focus();
+  };
+
   CB.gate = function (root) {
     K.clear(root);
-    function pick(mode) { localStorage.setItem('cb_mode', mode); CB.go(mode === 't' ? 't/home' : mode === 'o' ? 't/dashboard' : mode + '/home'); }
+    function pick(mode) {
+      if (["t", "o"].indexOf(mode) >= 0 && sessionStorage.getItem('cb_auth') !== '1') {
+        return CB.signin(root, function () { sessionStorage.setItem('cb_auth', '1'); pick(mode); });
+      }
+ localStorage.setItem('cb_mode', mode); CB.go(mode === 't' ? 't/home' : mode === 'o' ? 't/dashboard' : mode + '/home'); }
     root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in'},
       h('div', {class: 'brand'}, h('span', {class: 'logo'}, K.icon('cap', 20)), 'ClassBook'),
       h('div', {class: 'strip'}, ['A', 'B', 'C', 'D', 'F'].map(function (l) { return h('span', null, l); })),
@@ -74,7 +100,8 @@
         h('button', {class: 'face f2', type: 'button', onclick: function () { pick('s'); }}, K.icon('cap', 30), h('h2', null, 'I am a student'), h('p', null, 'See grades by class, what is due, attendance and report cards.'), h('span', {class: 'go'}, 'Open the student portal', K.icon('chevr', 18))),
         h('button', {class: 'face f3', type: 'button', onclick: function () { pick('p'); }}, K.icon('users', 30), h('h2', null, 'I am a parent'), h('p', null, 'Follow your child, message teachers, book a conference.'), h('span', {class: 'go'}, 'Open the parent portal', K.icon('chevr', 18))),
         h('button', {class: 'face f4', type: 'button', onclick: function () { pick('o'); }}, K.icon('shield', 30), h('h2', null, 'School office'), h('p', null, 'Principal and registrar: dashboard, enrolment, terms, report cards, reports.'), h('span', {class: 'go'}, 'Open the office', K.icon('chevr', 18)))),
-      h('div', {class: 'tools'}, K.langPicker(), K.themeButton()))));
+      h('div', {class: 'tools'}, K.langPicker(), K.themeButton()),
+      h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'))));
     if (window.I18N) I18N.apply();
   };
 
