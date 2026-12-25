@@ -63,7 +63,7 @@
   /* ------------------------------------------------------------ gate */
   /* ------------------------------------------------------- demo sign-in */
   CB.signin = function (root, onOk) {
-    var T = (CB.T || function (x) { return x; }), user = 'demo', pass = '', msg = h('div', {class: 'res', hidden: true});
+    var T = (typeof CB.T_ === 'function' ? CB.T_ : function (x) { return x; }), user = 'demo', pass = '', msg = h('div', {class: 'res', hidden: true});
     function submit() {
       K.api('signin', {user: user, pass: pass}).then(function () { onOk(); }).catch(function (e) {
         msg.hidden = false; msg.textContent = (e && e.message) || 'Wrong username or password.';
