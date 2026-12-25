@@ -227,3 +227,7 @@ html.dark .att.P { background: #1D3A2A; color: #CBEFC8; } html.dark .att.A { bac
   .sheet-wrap { max-height: none; }
   .sheet { min-width: 760px; }
 }
+
+.appfoot { margin: 30px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); text-align: center; }
+.appfoot a { color: inherit; text-decoration: none; }
+.appfoot a:hover { text-decoration: underline; }

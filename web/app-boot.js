@@ -1,6 +1,17 @@
 /* ClassBook web app, last part: the router for the gate, the teacher/office console and the student/parent portal. */
 (function () {
   'use strict';
+  function foot(mount) {
+    var f = document.createElement('footer');
+    f.className = 'appfoot no-print';
+    var a = document.createElement('a');
+    a.href = '/';
+    a.textContent = 'ClassBook';
+    f.appendChild(a);
+    f.appendChild(document.createTextNode(' \u00B7 ' + new Date().getFullYear()));
+    mount.appendChild(f);
+  }
+
   var CB = window.CB, shellMode = '';
   function root() { return document.getElementById('root'); }
   function parts() { return (location.hash || '').replace(/^#\/?/, '').split('/'); }
@@ -16,6 +27,7 @@
     var table = mode === 't' ? CB.T : CB.S, name = p[1] || 'home';
     var fn = table[name] || table.home;
     try { fn(mount); } catch (e) { K.fail(e); }
+    foot(mount);
     var cur = table[name] ? name : 'home';
     if (mode === 't') CB.markT(cur); else CB.markS(cur);
     window.scrollTo(0, 0);
