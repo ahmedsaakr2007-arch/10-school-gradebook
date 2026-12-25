@@ -6,9 +6,9 @@
   /* ---------------------------------------------------------- today */
   CB.T.home = function (root) {
     CB.get('teacher/home').then(function (d) {
-      var secs = d.sections, students = secs.reduce(function (a, s) { return a + s.students; }, 0), togo = d.queue.reduce(function (a, q) { return a + (q.total - q.graded); }, 0);
+      var secs = d.sections, students = secs.reduce(function (a, s) { return a + s.students; }, 0), togo = d.togo_total;
       root.appendChild(CB.title(T('Good day') + ', ' + d.teacher.name.split(' ').slice(-1)[0], CB.dayLong(K.today()) + ' \u00B7 ' + d.term.name, h('div', {class: 'row'}, h('a', {class: 'btn primary', href: '#/t/classes'}, K.icon('sheet', 16), T('Open gradebook')), h('a', {class: 'btn ghost', href: '#/t/attendance'}, K.icon('calendar', 16), T('Take attendance')))));
-      root.appendChild(h('div', {class: 'kpis'}, CB.kpi(T('My classes'), secs.length, d.term.name, '#006FB8'), CB.kpi(T('Students'), students, '', '#00B6EF'), CB.kpi(T('Scores to enter'), togo, d.queue.length + ' ' + T('assignments waiting'), '#F06A32', togo ? 'down' : ''), CB.kpi(T('Need attention'), d.risk.length, T('Below 70% or missing work'), '#CC2256'), CB.kpi(T('Unread messages'), d.unread, '', '#8952A1')));
+      root.appendChild(h('div', {class: 'kpis'}, CB.kpi(T('My classes'), secs.length, d.term.name, '#006FB8'), CB.kpi(T('Students'), students, '', '#00B6EF'), CB.kpi(T('Scores to enter'), togo, d.queue_total + ' ' + T('assignments waiting'), '#F06A32', togo ? 'down' : ''), CB.kpi(T('Need attention'), d.risk.length, T('Below 70% or missing work'), '#CC2256'), CB.kpi(T('Unread messages'), d.unread, '', '#8952A1')));
       var left = h('div', {class: 'stack'}), right = h('div', {class: 'stack'});
       left.appendChild(K.card(T('To grade'), d.queue.length ? h('div', {class: 'list'}, d.queue.map(function (q) {
         return h('a', {class: 'item', href: '#/t/gradebook/' + q.section_id}, h('span', {class: 'dot', style: {background: q.color}}), h('div', {class: 'grow'}, h('b', null, q.title), h('small', null, q.course + ' \u00B7 ' + T('due') + ' ' + CB.dm(q.due_day))), CB.cbar(100 * q.graded / q.total, q.color), K.badge(q.graded + '/' + q.total, q.graded ? 'info' : 'warn')); })) : CB.empty('check', T('All caught up'), T('Every due assignment has scores.'))));

@@ -33,7 +33,10 @@ class ClassBookHub(SIS):
         term = self.current_term()
         secs = self.sections(teacher_id, term["id"])
         queue = self.db.rows("SELECT a.id, a.title, a.due_day, a.points, a.section_id, c.name AS course, c.color, (SELECT COUNT(*) FROM enrollments e WHERE e.section_id = a.section_id AND e.status = 'enrolled') AS total, (SELECT COUNT(*) FROM scores s WHERE s.assignment_id = a.id) AS graded FROM assignments a JOIN sections s ON s.id = a.section_id JOIN courses c ON c.id = s.course_id WHERE s.teacher_id = ? AND s.term_id = ? AND a.published = 1 AND a.due_day <= ? ORDER BY a.due_day DESC", [teacher_id, term["id"], self.today()])
-        queue = [x for x in queue if x["graded"] < x["total"]][:8]
+        queue = [x for x in queue if x["graded"] < x["total"]]
+        queue_total = len(queue)
+        togo_total = sum(x["total"] - x["graded"] for x in queue)
+        queue = queue[:8]
         risk = []
         for s in secs:
             for r in self.db.rows("SELECT e.student_id, st.name FROM enrollments e JOIN students st ON st.id = e.student_id WHERE e.section_id = ? AND e.status = 'enrolled'", [s["id"]]):
@@ -41,7 +44,7 @@ class ClassBookHub(SIS):
                 if g["pct"] is not None and (g["pct"] < 70 or g["missing"] >= 3):
                     risk.append({"student_id": r["student_id"], "student": r["name"], "course": s["course"], "section_id": s["id"], "pct": g["pct"], "letter": g["letter"], "missing": g["missing"]})
         risk.sort(key=lambda x: x["pct"])
-        return {"teacher": t, "term": term, "sections": secs, "queue": queue, "risk": risk[:10], "inbox": self.inbox(teacher_id)[:5], "conferences": self.conferences(teacher_id=teacher_id)[:6],
+        return {"teacher": t, "term": term, "sections": secs, "queue": queue, "queue_total": queue_total, "togo_total": togo_total, "risk": risk[:10], "inbox": self.inbox(teacher_id)[:5], "conferences": self.conferences(teacher_id=teacher_id)[:6],
                 "unread": sum(int(x["unread"]) for x in self.inbox(teacher_id)), "schedule": self.week(teacher_id=teacher_id)}
 
     def week(self, student_id: int = 0, teacher_id: int = 0) -> list[dict[str, Any]]:
@@ -72,8 +75,8 @@ class ClassBookHub(SIS):
     # ------------------------------------------------------------ admin dashboard
     def dashboard(self) -> dict[str, Any]:
         term = self.current_term()
-        studs = self.students()
-        at_risk = [s for s in studs if s["standing"]["at_risk"] and s["status"] == "active"]
+        studs = [s for s in self.students() if s["status"] == "active"]
+        at_risk = [s for s in studs if s["standing"]["at_risk"]]
         honor = [s for s in studs if s["standing"]["honor"]]
         by_grade: dict[int, int] = {}
         for s in studs:
