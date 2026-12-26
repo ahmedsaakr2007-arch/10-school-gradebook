@@ -128,6 +128,13 @@ def seed(path: str) -> None:
             for j in range(6):
                 x("INSERT INTO enrollments (student_id, section_id) VALUES (?,?)", (sid, sec_of[(ti, g, j, shift_of[sid])]))
 
+    # ---------------------------------------------------------------- the principal also teaches
+    # Dr. Laila Mostafa is teacher 1 and is the demo's signed-in account. Give her two Grade 12
+    # sections in the open term, so the teacher door opens on real classes, students and a
+    # grading queue instead of a dashboard full of zeros.
+    for key in ((1, 12, 0, 0), (1, 12, 3, 0)):
+        c.execute("UPDATE sections SET teacher_id = 1 WHERE id = ?", (sec_of[key],))
+
     # ---------------------------------------------------------------- assignments and scores (terms 1 and 2)
     def make_scores(term_index: int, closed: bool) -> None:
         term = terms[term_index]
@@ -175,6 +182,16 @@ def seed(path: str) -> None:
 
     make_scores(0, True)
     make_scores(1, False)
+
+    # The principal's two classes have just handed in their latest test and none of it is
+    # graded yet, so the teacher door opens on a real grading queue rather than zeros.
+    for (sec_id,) in c.execute("SELECT id FROM sections WHERE teacher_id = 1").fetchall():
+        row = c.execute(
+            "SELECT id FROM assignments WHERE section_id = ? AND published = 1 AND due_day <= ? ORDER BY due_day DESC, id DESC LIMIT 1",
+            (sec_id, today.isoformat()),
+        ).fetchone()
+        if row:
+            c.execute("DELETE FROM scores WHERE assignment_id = ?", (row[0],))
 
     # ---------------------------------------------------------------- mastery
     for sid, g in students:
