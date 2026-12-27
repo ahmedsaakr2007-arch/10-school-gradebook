@@ -11,7 +11,7 @@ a { color: var(--accent); }
 [hidden] { display: none !important; }
 
 /* buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; cursor: pointer; padding: 9px 16px; border-radius: var(--btn-radius); font-weight: 650; transition: transform .08s, background .15s, box-shadow .15s; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; cursor: pointer; min-height: 44px; padding: 9px 16px; border-radius: var(--btn-radius); font-weight: 650; transition: transform .08s, background .15s, box-shadow .15s; white-space: nowrap; }
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { background: var(--accent-dark); }
@@ -148,3 +148,6 @@ tr.click:hover td { background: var(--head); }
 @media (max-width: 1100px) { .cols-main, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); } .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .cols-2, .cols-4 { grid-template-columns: minmax(0, 1fr); } }
 @media print { .side, .top, .no-print, #toasts { display: none !important; } body { background: #fff; } }
+/* Tap targets: selects and brand links reach 44px (design pass, 27 Dec 2026) */
+select { min-height: 44px; }
+a.brand, .brand a, .osb .brand { display: inline-flex; align-items: center; min-height: 44px; }
