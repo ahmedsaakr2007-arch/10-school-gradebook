@@ -152,3 +152,4 @@ tr.click:hover td { background: var(--head); }
 select { min-height: 44px; }
 a.brand, .brand a, .osb .brand { display: inline-flex; align-items: center; min-height: 44px; }
 a.brandrow { display: inline-flex; align-items: center; min-height: 44px; }
+small { font-size: 14px; }

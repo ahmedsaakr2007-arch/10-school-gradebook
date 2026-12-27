@@ -77,7 +77,7 @@
       h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
       h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
         h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
-      h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
+      h('p', {style: {margin: '14px 0 0', fontSize: '14px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
       h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
     if (window.I18N) I18N.apply();
     passIn.focus();
@@ -101,7 +101,7 @@
         h('button', {class: 'face f3', type: 'button', onclick: function () { pick('p'); }}, K.icon('users', 30), h('h2', null, 'I am a parent'), h('p', null, 'Follow your child, message teachers, book a conference.'), h('span', {class: 'go'}, 'Open the parent portal', K.icon('chevr', 18))),
         h('button', {class: 'face f4', type: 'button', onclick: function () { pick('o'); }}, K.icon('shield', 30), h('h2', null, 'School office'), h('p', null, 'Principal and registrar: dashboard, enrolment, terms, report cards, reports.'), h('span', {class: 'go'}, 'Open the office', K.icon('chevr', 18)))),
       h('div', {class: 'tools'}, K.langPicker(), K.themeButton()),
-      h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'))));
+      h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '14px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'))));
     if (window.I18N) I18N.apply();
   };
 
