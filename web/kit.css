@@ -153,3 +153,5 @@ select { min-height: 44px; }
 a.brand, .brand a, .osb .brand { display: inline-flex; align-items: center; min-height: 44px; }
 a.brandrow { display: inline-flex; align-items: center; min-height: 44px; }
 small { font-size: 14px; }
+input[type=checkbox] { width: 44px; height: 44px; }
+.tbl-tools input { min-height: 44px; }
