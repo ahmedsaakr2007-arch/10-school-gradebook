@@ -151,3 +151,4 @@ tr.click:hover td { background: var(--head); }
 /* Tap targets: selects and brand links reach 44px (design pass, 27 Dec 2026) */
 select { min-height: 44px; }
 a.brand, .brand a, .osb .brand { display: inline-flex; align-items: center; min-height: 44px; }
+a.brandrow { display: inline-flex; align-items: center; min-height: 44px; }
