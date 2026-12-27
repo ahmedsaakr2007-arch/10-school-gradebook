@@ -201,7 +201,7 @@ html.dark .sheet td.low { color: #FF7BA3; }
 .mastery { display: inline-grid; place-items: center; width: 34px; height: 30px; border-radius: 6px; font-weight: 900; color: #FFFFFF; background: var(--mc, #5B6F80); cursor: pointer; border: 0; font: inherit; font-weight: 900; }
 .mastery.l1 { --mc: #B01B48; } .mastery.l2 { --mc: #8A5A00; } .mastery.l3 { --mc: #00598F; } .mastery.l4 { --mc: #1F7A45; } .mastery.l0 { --mc: #5B6F80; }
 html.dark .mastery.l1 { --mc: #FF7BA3; color: #3F0A1D; } html.dark .mastery.l2 { --mc: #F4B41D; color: #3A2600; } html.dark .mastery.l3 { --mc: #4CC9F5; color: #06263D; } html.dark .mastery.l4 { --mc: #73C26F; color: #0E2A18; } html.dark .mastery.l0 { --mc: #8DA3B5; color: #0F1B2D; }
-.att { display: inline-grid; place-items: center; width: 30px; height: 28px; border-radius: 6px; font-weight: 900; font-size: 14px; border: 2px solid transparent; background: var(--head); color: var(--ink); cursor: pointer; font: inherit; font-weight: 900; }
+.att { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; font-weight: 900; font-size: 14px; border: 2px solid transparent; background: var(--head); color: var(--ink); cursor: pointer; font: inherit; font-weight: 900; }
 .att.P { background: #DDF3E6; color: #135430; } .att.A { background: #FBE1EA; color: #8E1239; } .att.T { background: #FFF1CC; color: #6B4A00; } .att.E { background: #D3ECFA; color: #00427C; }
 html.dark .att.P { background: #1D3A2A; color: #CBEFC8; } html.dark .att.A { background: #4D1F34; color: #FFD0E0; } html.dark .att.T { background: #4A3A0A; color: #FFE29A; } html.dark .att.E { background: #123A58; color: #BDEBFB; }
 .att.sel { border-color: var(--ink); }
