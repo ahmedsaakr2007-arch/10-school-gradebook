@@ -34,7 +34,7 @@
   CB.stamp = function (s) { try { return dd(s).toLocaleString(K.locale(), {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}); } catch (e) { return s; } };
   CB.n = function (v, d) { return K.num(v === null || v === undefined ? 0 : v, {maximumFractionDigits: d === undefined ? 0 : d}); };
   CB.pct = function (v) { return v === null || v === undefined ? '-' : CB.n(v, 1) + '%'; };
-  CB.title = function (t, sub, right) { return h('div', {class: 'page-title'}, h('div', null, h('h2', null, t), sub ? h('p', null, sub) : null), right || null); };
+  CB.title = function (t, sub, right) { return h('div', {class: 'page-title'}, h('div', null, h('h1', null, t), sub ? h('p', null, sub) : null), right || null); };
   CB.kpi = function (label, value, note, color, cls) { return h('div', {class: 'kpi', style: {'--kc': color || 'var(--accent)'}}, h('small', null, label), h('b', null, value), note ? h('em', {class: cls || ''}, note) : null); };
   CB.empty = function (icon, title, text) { return h('div', {style: {textAlign: 'center', padding: '30px 16px'}}, h('div', {style: {color: 'var(--muted)'}}, K.icon(icon, 40)), h('h3', null, title), h('p', {class: 'muted'}, text || '')); };
   CB.gp = function (letter, big) { return h('span', {class: 'gp ' + (letter && letter !== '-' ? letter : 'none') + (big ? ' lg' : '')}, letter || '-'); };
